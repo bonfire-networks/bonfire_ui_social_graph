@@ -12,9 +12,21 @@
         <span :if={!@hide_icon} class={e(@icon_class, "size-4 shrink-0")} aria-hidden="true" />
         {!-- inactive labels as sizers: one width in every state --}
         <span :if={!@hide_text} class="grid text-center">
-          <span class="col-start-1 row-start-1" data-sizer={"#{@verb || if(@follows_me, do: l("Follow back"), else: lc("verb: action", "Follow", [], :bonfire_social_graph))} #{@label}"} aria-hidden="true" />
-          <span class="col-start-1 row-start-1" data-sizer={"#{@verb_already || if(@follows_me, do: l("Mutual follower"), else: l("Following"))} #{@label}"} aria-hidden="true" />
-          <span class="col-start-1 row-start-1" data-sizer={@verb_undo || lc("verb: action", "Unfollow", [], :bonfire_social_graph)} aria-hidden="true" />
+          <span
+            class="col-start-1 row-start-1"
+            data-sizer={"#{@verb || if(@follows_me, do: l("Follow back"), else: lc("verb: action", "Follow", [], :bonfire_social_graph))} #{@label}"}
+            aria-hidden="true"
+          />
+          <span
+            class="col-start-1 row-start-1"
+            data-sizer={"#{@verb_already || if(@follows_me, do: l("Mutual follower"), else: l("Following"))} #{@label}"}
+            aria-hidden="true"
+          />
+          <span
+            class="col-start-1 row-start-1"
+            data-sizer={@verb_undo || lc("verb: action", "Unfollow", [], :bonfire_social_graph)}
+            aria-hidden="true"
+          />
         </span>
         <span class="sr-only">{l("Loading…")}</span>
       </span>
@@ -52,9 +64,21 @@
         />
         {!-- inactive labels as sizers: one width in every state --}
         <span :if={!@hide_text} class="grid text-center">
-          <span class="col-start-1 row-start-1 truncate">{@verb || if(@follows_me, do: l("Follow back"), else: lc("verb: action", "Follow", [], :bonfire_social_graph))} {@label}</span>
-          <span class="col-start-1 row-start-1" data-sizer={"#{@verb_already || if(@follows_me, do: l("Mutual follower"), else: l("Following"))} #{@label}"} aria-hidden="true" />
-          <span class="col-start-1 row-start-1" data-sizer={@verb_undo || lc("verb: action", "Unfollow", [], :bonfire_social_graph)} aria-hidden="true" />
+          <span class="col-start-1 row-start-1 truncate">{@verb ||
+              if(@follows_me,
+                do: l("Follow back"),
+                else: lc("verb: action", "Follow", [], :bonfire_social_graph)
+              )} {@label}</span>
+          <span
+            class="col-start-1 row-start-1"
+            data-sizer={"#{@verb_already || if(@follows_me, do: l("Mutual follower"), else: l("Following"))} #{@label}"}
+            aria-hidden="true"
+          />
+          <span
+            class="col-start-1 row-start-1"
+            data-sizer={@verb_undo || lc("verb: action", "Unfollow", [], :bonfire_social_graph)}
+            aria-hidden="true"
+          />
         </span>
       </button>
 
@@ -90,9 +114,21 @@
         />
         {!-- inactive labels as sizers: one width in every state --}
         <span :if={!@hide_text} class="grid text-center">
-          <span class="col-start-1 row-start-1 truncate">{@verb || if(@follows_me, do: l("Follow back"), else: lc("verb: action", "Follow", [], :bonfire_social_graph))} {@label}</span>
-          <span class="col-start-1 row-start-1" data-sizer={"#{@verb_already || if(@follows_me, do: l("Mutual follower"), else: l("Following"))} #{@label}"} aria-hidden="true" />
-          <span class="col-start-1 row-start-1" data-sizer={@verb_undo || lc("verb: action", "Unfollow", [], :bonfire_social_graph)} aria-hidden="true" />
+          <span class="col-start-1 row-start-1 truncate">{@verb ||
+              if(@follows_me,
+                do: l("Follow back"),
+                else: lc("verb: action", "Follow", [], :bonfire_social_graph)
+              )} {@label}</span>
+          <span
+            class="col-start-1 row-start-1"
+            data-sizer={"#{@verb_already || if(@follows_me, do: l("Mutual follower"), else: l("Following"))} #{@label}"}
+            aria-hidden="true"
+          />
+          <span
+            class="col-start-1 row-start-1"
+            data-sizer={@verb_undo || lc("verb: action", "Unfollow", [], :bonfire_social_graph)}
+            aria-hidden="true"
+          />
         </span>
       </a>
     {/if}
@@ -172,7 +208,11 @@
                   {@verb_undo || lc("verb: action", "Unfollow", [], :bonfire_social_graph)}
                 </span>
                 {!-- Follow as a sizer too --}
-                <span class="col-start-1 row-start-1" data-sizer={"#{@verb || if(@follows_me, do: l("Follow back"), else: lc("verb: action", "Follow", [], :bonfire_social_graph))} #{@label}"} aria-hidden="true" />
+                <span
+                  class="col-start-1 row-start-1"
+                  data-sizer={"#{@verb || if(@follows_me, do: l("Follow back"), else: lc("verb: action", "Follow", [], :bonfire_social_graph))} #{@label}"}
+                  aria-hidden="true"
+                />
               </span>
             {/if}
           </button>
