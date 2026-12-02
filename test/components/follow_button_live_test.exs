@@ -25,9 +25,21 @@ defmodule Bonfire.UI.Social.Graph.FollowButtonLiveTest do
       |> FollowButtonLive.render()
       |> rendered_to_string()
 
+    default_html =
+      custom_assigns
+      |> Map.put(:loading_class, nil)
+      |> Map.put(:__changed__, %{})
+      |> FollowButtonLive.render()
+      |> rendered_to_string()
+
     loading_prop = Enum.find(FollowButtonLive.__props__(), &(&1.name == :loading_class))
 
     assert custom_html =~ ~s(class="skeleton h-8 w-[76px] rounded-[9px]")
-    assert loading_prop.opts[:default] == "skeleton h-8 w-24 rounded-full"
+
+    # unset, the placeholder is the disabled button itself
+    assert loading_prop.opts[:default] == nil
+    assert default_html =~ "btn-disabled"
+    assert default_html =~ ~s(aria-busy="true")
+    refute default_html =~ "skeleton"
   end
 end
