@@ -205,7 +205,7 @@ defmodule Bonfire.Social.Graph.Follows.LiveHandler do
     end
   end
 
-  def handle_event("preload_more", %{"context" => tab} = params, socket) do
+  def handle_event("preload_more", %{"context" => _tab} = params, socket) do
     # Same as load_more but for infinite scroll preloading
     handle_event("load_more", params, socket)
   end
