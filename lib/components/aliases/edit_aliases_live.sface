@@ -1,82 +1,75 @@
-<div class="p-4">
-  <div class="flex items-center gap-4 justify-between">
-    <div class="flex flex-col gap-1">
-      <div class="font-bold">{l("Other accounts & links")}</div>
-      <div class="text-sm text-muted">{l(
-          "Link your accounts on other Bonfire instances or any fediverse platforms (Mastodon, PeerTube, Pixelfed, Mobilizon…), as well as your personal website, blog, etc. They'll be shown on your profile so people can easily follow your online presence. Any ActivityPub-compatible username should work, and you can add plain URL links for anything else."
-        )}</div>
-    </div>
+<Bonfire.UI.Common.SettingsGroupLive
+  id="profile-aliases"
+  title={l("Other accounts & links")}
+  description={l(
+    "Shown on your profile, so people can follow you elsewhere: an account on another fediverse platform (Mastodon, PeerTube, Pixelfed, Mobilizon…), or a website."
+  )}
+>
+  <div
+    class="flex items-center justify-between gap-4 px-4 py-2.5"
+    :for={%{edge: %{object: %{id: id, profile: profile, character: %{id: _} = character}}} <- @aliases}
+  >
+    <StatelessComponent
+      module={maybe_component(Bonfire.UI.Me.ProfileItemLive)}
+      show_controls={[:follows_me]}
+      character={character}
+      profile={profile}
+      avatar_class="size-10 bg-base-300"
+    />
+    <button
+      phx-click="Bonfire.Social.Graph.Aliases:remove_alias"
+      phx-value-object={id}
+      type="button"
+      class="btn btn-sm btn-ghost btn-square"
+      aria-label={l("Remove %{name}", name: e(profile, :name, nil) || e(character, :username, ""))}
+    >
+      <#Icon iconify="ph:trash" class="size-4" />
+    </button>
   </div>
-  <div>
-    <div class="form-control mt-4 w-full">
-      {#if @aliases != []}
-        <!-- <div class="text-sm">{l("Existing aliases")}</div> -->
-        <ul class="flex flex-col   divide-hair divide-divider">
-          <li
-            class="flex p-3 items-center justify-between"
-            :for={%{edge: %{object: %{id: id, profile: profile, character: %{id: _} = character}}} <- @aliases}
-          >
-            <StatelessComponent
-              module={maybe_component(Bonfire.UI.Me.ProfileItemLive)}
-              show_controls={[:follows_me]}
-              character={character}
-              profile={profile}
-              avatar_class="size-11 bg-base-300"
-            />
-            <button
-              phx-click="Bonfire.Social.Graph.Aliases:remove_alias"
-              phx-value-object={id}
-              type="button"
-              class="btn btn-sm btn-circle btn-soft btn-error"
-            >
-              <#Icon iconify="ph:trash-fill" class="size-4" /></button>
-          </li>
-          <li
-            :for={%{edge: %{object: %{id: id, media_type: type, path: path, metadata: metadata}}} <- @aliases}
-            class="flex p-3 items-center justify-between"
-          >
-            <!-- {type}: {path} -->
-            <StatelessComponent
-              module={maybe_component(Bonfire.UI.Me.ProfileLinkLive)}
-              href={path || e(metadata, "url", nil)}
-              metadata={metadata}
-              text={e(metadata, "name", nil) || Text.upcase_first(type)}
-              class="flex flex-col gap-1"
-            />
+  <div
+    :for={%{edge: %{object: %{id: id, media_type: type, path: path, metadata: metadata}}} <- @aliases}
+    class="flex items-center justify-between gap-4 px-4 py-2.5"
+  >
+    <StatelessComponent
+      module={maybe_component(Bonfire.UI.Me.ProfileLinkLive)}
+      href={path || e(metadata, "url", nil)}
+      metadata={metadata}
+      text={e(metadata, "name", nil) || Text.upcase_first(type)}
+      class="flex min-w-0 flex-col gap-1"
+    />
+    <button
+      phx-click="Bonfire.Social.Graph.Aliases:remove_alias"
+      phx-value-object={id}
+      type="button"
+      class="btn btn-sm btn-ghost btn-square"
+      aria-label={l("Remove %{name}", name: e(metadata, "name", nil) || path || "")}
+    >
+      <#Icon iconify="ph:trash" class="size-4" />
+    </button>
+  </div>
 
-            <button
-              phx-click="Bonfire.Social.Graph.Aliases:remove_alias"
-              phx-value-object={id}
-              type="button"
-              class="btn btn-sm btn-circle btn-soft btn-error"
-            ><#Icon iconify="ph:trash-fill" class="size-4" /></button>
-          </li>
-        </ul>
-      {#else}
-        {!-- <div class="alert alert-info alert-soft w-full">{l("You don't have any other profiles yet")}</div> --}
-      {/if}
-    </div>
+  <StatelessComponent
+    module={maybe_component(Bonfire.OpenID.Web.SignInWithExternalProvidersLive)}
+    source={:add}
+  />
 
-    <form phx-submit="Bonfire.Social.Graph.Aliases:add_alias">
-      <div class="form-control mt-6 w-full">
-        <div class="font-medium text-sm mb-2">{l("Add an external account")}</div>
-        <StatelessComponent
-          module={maybe_component(Bonfire.OpenID.Web.SignInWithExternalProvidersLive)}
-          source={:add}
-        />
-
-        <fieldset class="fieldset">
-          <legend class="fieldset-legend">{markdown(l("Specify the *@username@domain.com* of the account, or paste a URL"))}</legend>
-          <div class="join">
-            <div>
-              <label class="input validator join-item">
-                <input name="actor" type="text" placeholder={l("Enter here")}>
-              </label>
-            </div>
-            <button class="btn btn-neutral join-item">{l("Add")}</button>
-          </div>
-        </fieldset>
+  <details
+    id="add-alias-details"
+    :hook={"PersistDetails", from: Bonfire.UI.Common.Settings.Calm.AdvancedKnobsLive}
+    data-fold-on-save
+    class="group/drill"
+  >
+    <Bonfire.UI.Common.SettingsDrillSummaryLive name={l("Add an account or link")} />
+    <form
+      class="flex flex-col gap-2 px-4 pb-4 pt-1"
+      phx-submit="Bonfire.Social.Graph.Aliases:add_alias"
+    >
+      <p class="text-sm text-muted">{l("An @username@domain.com, or a URL.")}</p>
+      <input name="actor" type="text" aria-label={l("Account or URL to link")} class="input w-full">
+      <div class="flex justify-end gap-2">
+        <Bonfire.UI.Common.SettingsDrillCancelLive drill="add-alias-details" />
+        <button type="submit" class="btn btn-sm btn-primary">{l("Add")}</button>
       </div>
     </form>
-  </div>
-</div>
+  </details>
+</Bonfire.UI.Common.SettingsGroupLive>

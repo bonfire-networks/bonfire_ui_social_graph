@@ -12,8 +12,17 @@ defmodule Bonfire.Social.Graph.Follows.LiveHandler do
     if String.contains?(id, ",") do
       # batch follow
       if current_user = current_user(socket) do
-        Bonfire.Social.Graph.Follows.batch_follow(current_user, String.split(id, ","))
-        |> debug("batch follow result")
+        results =
+          Bonfire.Social.Graph.Follows.batch_follow(current_user, String.split(id, ","))
+          |> debug("batch follow result")
+
+        # each person's own button, if it is on the page, shows what happened to them
+        for {followed_id, {:ok, followed}} <- results do
+          ComponentID.send_updates(Bonfire.UI.Social.Graph.FollowButtonLive, followed_id,
+            my_follow:
+              if(is_struct(followed, Bonfire.Data.Social.Request), do: :requested, else: true)
+          )
+        end
 
         # TODO: handle errors
 
@@ -280,14 +289,8 @@ defmodule Bonfire.Social.Graph.Follows.LiveHandler do
     my_requests =
       if current_user,
         do:
-          Bonfire.Social.Requests.get!(
-            current_user,
-            Bonfire.Data.Social.Follow,
-            remaining_ids,
-            preload: false,
-            skip_boundary_check: true
-          )
-          |> Map.new(fn l -> {e(l, :edge, :object_id, nil), true} end),
+          Bonfire.Social.Graph.Follows.requested_ids(current_user, remaining_ids)
+          |> Map.new(&{&1, true}),
         else: %{}
 
     debug(my_requests, "my_requests")

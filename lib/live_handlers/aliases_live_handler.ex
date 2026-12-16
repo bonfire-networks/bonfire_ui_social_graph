@@ -44,7 +44,7 @@ defmodule Bonfire.Social.Graph.Aliases.LiveHandler do
         "actor" => actor,
         "ok_msg" =>
           l(
-            "Added the alias! If you have also added this user (%{username}) as an alias on the instance you want to migrate to, you can proceed by clicking the big red *Migrate* button.",
+            "Added the alias! If you have also added this user (%{username}) as an alias on the instance you want to migrate to, you can proceed with *Migrate*, under “Move to a different profile”.",
             username: Bonfire.Me.Characters.display_username(current_user, true, true)
           )
       },

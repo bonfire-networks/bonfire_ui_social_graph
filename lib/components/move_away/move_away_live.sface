@@ -1,68 +1,53 @@
-<div x-data="{open: false}" class="p-4">
-  {#case maybe_apply(Bonfire.Federate.ActivityPub, :federating?, [current_user(@__context__)],
-      fallback_return: false
-    )}
-    {#match federating?}
-      <div x-on:click="open = !open" class="flex items-center justify-between cursor-pointer">
-        <div class="flex flex-col gap-1">
-          <div class="text-md font-bold">{l("Move to a different profile")}</div>
-          <div class="text-sm font-normal text-muted">{l(
-              "You can redirect this profile to a different one, and bring your followers with you (works across instances, and also with other fediverse tools like Mastodon or Akkoma)"
-            )}</div>
-        </div>
-        <button type="button" x-cloak class="btn btn-square btn-sm btn-ghost" x-show="open">
-          <#Icon iconify="carbon:chevron-down" class="size-4 text-muted" />
-        </button>
-        <button type="button" class="btn btn-square btn-sm btn-ghost" x-show="!open">
-          <#Icon iconify="carbon:chevron-up" class="size-4 text-muted" />
-        </button>
-      </div>
-      <div x-show="open" x-cloak x-collapse>
-        <div class="p-4 mt-4 mb-0 rounded-box bg-info/10">
-          <div class="flex">
-            <div class="flex-shrink-0">
-              <#Icon solid="InformationCircle" class="size-5 text-info" />
-            </div>
-            <div class="flex-1 ml-3 md:flex md:justify-between">
-              <div class="prose prose-sm text-info">
-                Before proceeding, please read these notes carefully:
-                <ul>
-                  <li>The new account must first be configured (i.e. follow the <em>move from a different profile</em> process in the settings of your new profile first) with a reference this old one ({Bonfire.Me.Characters.display_username(current_user(@__context__), true, true)})</li>
-                  <li>This action will move all followers from <a href={path(current_user(@__context__))}>this profile</a> to your new profile</li>
-                  <li>No other data will be moved automatically</li>
-                  <li>This profile will be updated with a redirect notice {!-- and be excluded from searches --}</li>
-                  <li>After moving there may be a waiting period during which you will not be able to move again</li>
-                  <li>Your current profile will not be fully usable afterwards, but you will at least have access to data export as well as re-activation</li>
-                </ul>
-                Alternatively, you can just put up a redirect on your profile.
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="form-control  mt-4 w-full">
-          <div class="text-base font-medium">{l("Specify your new profile")}</div>
+{#case maybe_apply(Bonfire.Federate.ActivityPub, :federating?, [current_user(@__context__)],
+    fallback_return: false
+  )}
+  {#match federating?}
+    <Bonfire.UI.Common.SettingsGroupLive id="export-move" title={l("Move")}>
+      <details
+        id="move-away-details"
+        :hook={"PersistDetails", from: Bonfire.UI.Common.Settings.Calm.AdvancedKnobsLive}
+        data-fold-on-save
+        class="group/drill"
+      >
+        <Bonfire.UI.Common.SettingsDrillSummaryLive name={l("Move to a different profile")} />
+        <div class="px-4 pb-4 pt-1">
+          <p class="text-sm text-muted">{l(
+              "Redirect this profile to another one, and bring your followers with you. It works across instances, and with other fediverse tools like Mastodon or Akkoma."
+            )}</p>
 
-          {#case Bonfire.Social.Graph.Aliases.list_my_aliases(current_user(@__context__))
-            |> e(:edges, [])
-            |> debug("list_my_aliases")}
+          <h3 class="mt-4 type-meta font-medium">{l("Before you move")}</h3>
+          <ul class="mt-1 flex list-disc flex-col gap-1 pl-5 text-sm text-base-content">
+            <li>{l(
+                "Set up the new profile first: in its settings, under “Move from a different profile”, add %{username}.",
+                username: Bonfire.Me.Characters.display_username(current_user(@__context__), true, true)
+              )}</li>
+            <li>{l("All your followers move to the new profile. No other data moves automatically.")}</li>
+            {!-- it isn't excluded from searches yet --}
+            <li>{l("This profile will show a redirect notice, and won't be fully usable. You can still export its data or re-activate it.")}</li>
+            <li>{l("You may have to wait a while before you can move again.")}</li>
+          </ul>
+          <p class="mt-2 text-sm text-muted">{l("Alternatively, you can just put up a redirect on your profile.")}</p>
+
+          {#case for %{edge: %{object: %{profile: _, character: %{id: _}} = object}} <-
+                e(Bonfire.Social.Graph.Aliases.list_my_aliases(current_user(@__context__)), :edges, []),
+              do: object}
             {#match []}
-              <span class="label-text">{l("Enter the username@domain of the account you want to move to")}</span>
-            {#match aliases}
-              <div class="label-text">{l("You can migrate to one of your existing aliases, or enter a new one below")}</div>
+            {#match profiles}
+              <h3 class="mt-4 type-meta font-medium">{l("Move to one of your aliases")}</h3>
               <ul>
                 <li
-                  :for={%{edge: %{object: %{id: id, profile: profile, character: %{id: _} = character}}} <- aliases}
-                  class="flex items-center justify-between"
+                  :for={%{id: id, profile: profile, character: character} <- profiles}
+                  class="flex items-center justify-between gap-4 py-2"
                 >
                   <StatelessComponent
                     module={maybe_component(Bonfire.UI.Me.ProfileItemLive)}
                     show_controls={[:follows_me]}
                     character={character}
                     profile={profile}
-                    avatar_class="size-10 rounded-full mx-auto"
+                    avatar_class="size-10 rounded-full"
                   />
                   {#if federating? == false}
-                    <div class="badge badge-warning">{l("Migration is not currently available (because federation is turned off)")}</div>
+                    <span class="text-sm text-muted">{l("Migration is not currently available (because federation is turned off)")}</span>
                   {#else}
                     <Bonfire.UI.Common.OpenModalLive
                       id={"migrate_away_modal_#{id}"}
@@ -92,7 +77,7 @@
                       </a>
 
                       <:open_btn>
-                        <div class="btn-error btn mt-3 rounded-full">
+                        <div class="btn btn-sm btn-soft">
                           <span class="truncate ellipsis">
                             {l("Migrate")}
                           </span>
@@ -108,21 +93,26 @@
                   {/if}
                 </li>
               </ul>
-
-              <p class="label-text">{l("If your new profile isn't already listed above, you can add it by adding it here:")}</p>
           {/case}
 
-          <form phx-submit="Bonfire.Social.Graph.Aliases:add_alias_to">
+          <form
+            phx-submit="Bonfire.Social.Graph.Aliases:add_alias_to"
+            class="mt-4 flex flex-col gap-2"
+          >
+            <label for="move_away_actor" class="type-meta font-medium">{l("Your new profile")}</label>
             <input
+              id="move_away_actor"
               name="actor"
               type="text"
-              placeholder={l("Enter your fediverse username@domain.name")}
-              class="input input-bordered w-full"
+              placeholder="@username@domain.com"
+              class="input w-full"
             />
-
-            <button class="w-full rounded-full btn btn-primary mt-4">{l("Add alias")}</button>
+            <div class="flex justify-end gap-2">
+              <Bonfire.UI.Common.SettingsDrillCancelLive drill="move-away-details" />
+              <button type="submit" class="btn btn-sm btn-primary">{l("Add alias")}</button>
+            </div>
           </form>
         </div>
-      </div>
-  {/case}
-</div>
+      </details>
+    </Bonfire.UI.Common.SettingsGroupLive>
+{/case}
