@@ -23,14 +23,16 @@
               )}</li>
             <li>{l("All your followers move to the new profile. No other data moves automatically.")}</li>
             {!-- it isn't excluded from searches yet --}
-            <li>{l("This profile will show a redirect notice, and won't be fully usable. You can still export its data or re-activate it.")}</li>
+            <li>{l(
+                "This profile will show a redirect notice, and won't be fully usable. You can still export its data or re-activate it."
+              )}</li>
             <li>{l("You may have to wait a while before you can move again.")}</li>
           </ul>
           <p class="mt-2 text-sm text-muted">{l("Alternatively, you can just put up a redirect on your profile.")}</p>
 
           {#case for %{edge: %{object: %{profile: _, character: %{id: _}} = object}} <-
-                e(Bonfire.Social.Graph.Aliases.list_my_aliases(current_user(@__context__)), :edges, []),
-              do: object}
+                  e(Bonfire.Social.Graph.Aliases.list_my_aliases(current_user(@__context__)), :edges, []),
+                do: object}
             {#match []}
             {#match profiles}
               <h3 class="mt-4 type-meta font-medium">{l("Move to one of your aliases")}</h3>
@@ -95,10 +97,7 @@
               </ul>
           {/case}
 
-          <form
-            phx-submit="Bonfire.Social.Graph.Aliases:add_alias_to"
-            class="mt-4 flex flex-col gap-2"
-          >
+          <form phx-submit="Bonfire.Social.Graph.Aliases:add_alias_to" class="mt-4 flex flex-col gap-2">
             <label for="move_away_actor" class="type-meta font-medium">{l("Your new profile")}</label>
             <input
               id="move_away_actor"

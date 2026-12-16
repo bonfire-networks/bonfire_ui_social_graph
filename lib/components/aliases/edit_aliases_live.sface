@@ -34,6 +34,7 @@
       module={maybe_component(Bonfire.UI.Me.ProfileLinkLive)}
       href={path || e(metadata, "url", nil)}
       metadata={metadata}
+      user_id={current_user_id(@__context__)}
       text={e(metadata, "name", nil) || Text.upcase_first(type)}
       class="flex min-w-0 flex-col gap-1"
     />
