@@ -19,8 +19,7 @@ defmodule Bonfire.Social.Graph.Follows.LiveHandler do
         # each person's own button, if it is on the page, shows what happened to them
         for {followed_id, {:ok, followed}} <- results do
           ComponentID.send_updates(Bonfire.UI.Social.Graph.FollowButtonLive, followed_id,
-            my_follow:
-              if(is_struct(followed, Bonfire.Data.Social.Request), do: :requested, else: true)
+            my_follow: followed_or_requested(followed)
           )
         end
 
@@ -29,22 +28,18 @@ defmodule Bonfire.Social.Graph.Follows.LiveHandler do
         {:noreply, socket |> assign_flash(:info, l("Attempted to follow them all..."))}
       end
     else
-      set = [
-        my_follow: true
-      ]
-
       # the event can only carry an id: the socket's object when it is that one, as `Follows.follow/3` answers `:follow` and `:request` in a single query for a struct and has to fetch first for an id
       object = assigned_object_or_id(socket, id)
 
       with {:ok, current_user} <- current_user_or_remote_interaction(socket, "follow", object),
-           {:ok, _follow} <- Bonfire.Social.Graph.Follows.follow(current_user, object) do
+           {:ok, followed} <- Bonfire.Social.Graph.Follows.follow(current_user, object) do
         # the group's own follow has taken effect, the modal is an optional extra
         maybe_offer_group_topics(socket, current_user, object, :follow)
 
         ComponentID.send_assigns(
           e(params, "component", Bonfire.UI.Social.Graph.FollowButtonLive),
           id,
-          set,
+          [my_follow: followed_or_requested(followed)],
           socket
         )
       else
@@ -482,6 +477,10 @@ defmodule Bonfire.Social.Graph.Follows.LiveHandler do
     )
     |> debug("requests")
   end
+
+  # what the button shows after following: following someone remote, or who reviews their followers, is a request until they accept it
+  defp followed_or_requested(followed),
+    do: if(is_struct(followed, Bonfire.Data.Social.Request), do: :requested, else: true)
 
   # a group's topics are offered after its own follow or unfollow (`Bonfire.Classify.Web.GroupTopicsPickerLive`), when the button knows its object is a group
   defp maybe_offer_group_topics(socket, user, object, mode) do
