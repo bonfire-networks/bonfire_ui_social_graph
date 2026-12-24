@@ -43,6 +43,7 @@ defmodule Bonfire.UI.Social.Graph.FollowButtonLive do
   @doc "Optional button classes for the enabled bell state."
   prop bell_class_enabled, :css_class, default: nil
 
+  @doc "Shown beside the button once the follow is sent: while following, and while a request to follow waits for its answer."
   slot if_followed
 
   @doc "Shown beside the button while not following (for a caller whose extra control depends on following, such as the topics modal's locked bell)."

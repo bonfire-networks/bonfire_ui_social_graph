@@ -170,6 +170,8 @@
         {/if}
       </button>
     </span>
+
+    <#slot {@if_followed} />
   {#else}
     {!-- already following --}
     {#case "#{@verb_already || if @follows_me, do: l("Mutual follower"), else: l("Following")} #{@label}"}
