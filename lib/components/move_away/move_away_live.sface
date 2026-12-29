@@ -54,7 +54,7 @@
                     <Bonfire.UI.Common.OpenModalLive
                       id={"migrate_away_modal_#{id}"}
                       title_text={l("Migrate followers to") <> " " <> (e(character, :username, nil) || e(profile, :name, ""))}
-                      form_opts={%{"phx-submit" => "Bonfire.Social.Graph.Aliases:move_away"}}
+                      form_opts={%{"phx-submit": "Bonfire.Social.Graph.Aliases:move_away"}}
                     >
                       <input name="user" value={id} type="hidden">
 
